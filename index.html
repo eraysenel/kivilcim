@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kıvılcım - Can sıkıntısını üretime çevir</title>
+<style>
+  :root{--bg:#120d08;--card:#1d160d;--card2:#271d11;--line:#3a2c18;--ink:#fbf3e6;--muted:#b59c7d;--amber:#f59e0b;--amber-d:#d4830a;--em:#34d399;--red:#fb7185}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:1.55;min-height:100dvh;
+       background:radial-gradient(900px 480px at 50% -10%,#3a2206 0%,var(--bg) 55%)}
+  .wrap{max-width:680px;margin:0 auto;padding:18px}
+  header{text-align:center;padding:24px 0 8px}
+  .logo{font-size:34px;font-weight:800}.logo b{color:var(--amber)}
+  header p{color:var(--muted);font-size:15px;margin:8px auto 0;max-width:440px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+  .sect{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .12s}
+  .chip:hover{border-color:var(--amber-d)}
+  .chip.on{background:rgba(245,158,11,.16);border-color:var(--amber);color:var(--amber)}
+  .go{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;color:#241704;background:linear-gradient(135deg,var(--amber),#fbbf24)}
+  .go:hover{filter:brightness(1.05)}.go:disabled{opacity:.6;cursor:wait}
+  .counter{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+  .counter b{color:var(--amber)}
+  .spark{background:linear-gradient(135deg,#241a0c,#1a1308);border:1px solid var(--amber-d)}
+  .spark .kat{display:inline-block;background:rgba(245,158,11,.16);color:var(--amber);border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .spark .sure{float:right;color:var(--muted);font-size:13px;font-weight:700}
+  .spark h2{font-size:21px;margin:8px 0 4px}
+  .spark .mot{color:#e8d7b8;font-style:italic;font-size:14px;margin-bottom:12px}
+  .spark ol{margin:0 0 4px;padding-left:20px}.spark li{margin:6px 0;font-size:15px}
+  .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .acts button{flex:1;min-width:130px;border:0;border-radius:11px;padding:12px;font-weight:800;cursor:pointer;font-size:14px}
+  .again{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+  .done{background:rgba(52,211,153,.18);color:var(--em)}
+  .loading{text-align:center;color:var(--muted);padding:24px}
+  .spin{display:inline-block;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:r 1s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .priv{color:#7a6a52;font-size:12px;text-align:center;padding:14px 0 26px}.priv a{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⚡ Kıvıl<b>cım</b></div>
+    <p>Sıkıldın mı? Vaktine ve moduna göre sana hemen başlayabileceğin küçük bir üretim ver - boş zamanı kıvılcıma çevir.</p>
+  </header>
+
+  <div class="card">
+    <div class="sect">⏱️ Ne kadar vaktin var?</div>
+    <div class="chips" id="sure"></div>
+    <div class="sect">🔋 Enerjin</div>
+    <div class="chips" id="enerji"></div>
+    <div class="sect">🎯 Modun</div>
+    <div class="chips" id="mod"></div>
+    <button class="go" id="goBtn" onclick="spark()">✨ Bana bir kıvılcım ver!</button>
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="priv">🔥 İlerlemen yalnızca bu cihazda. · <a href="https://eraysenel.github.io/iyilik-icin-ai/" target="_blank" rel="noopener">İyilik İçin Yapay Zeka</a> · © Eray Şenel</div>
+</div>
+
+<script>
+  const PROXY="https://iyilikicinai.doksandokuz3032.workers.dev/";
+  const SITEKEY="0x4AAAAAADsB1yi04fQ4PyVU";
+  let _ses=null;try{_ses=JSON.parse(localStorage.getItem('cf_ses')||'null');}catch(e){}
+  let _tsWid=null,_tsTok='',_tsW=null;
+  function _tsShow(b){var e=document.getElementById('ts-box');if(e)e.style.display=b?'block':'none';}
+  window.cfTsOnload=function(){try{_tsWid=turnstile.render('#ts-box',{sitekey:SITEKEY,size:'compact',callback:function(t){_tsTok=t;if(_tsW){_tsW(t);_tsW=null;}if(_sesOk())_tsShow(false);},'error-callback':function(){if(_tsW){_tsW('');_tsW=null;}}});if(_sesOk())_tsShow(false);}catch(e){}};
+  function _tsToken(){return new Promise(function(res){if(typeof turnstile==='undefined'||_tsWid===null){res('');return;}if(_tsTok){var t=_tsTok;_tsTok='';res(t);return;}_tsShow(true);_tsW=res;try{turnstile.reset(_tsWid);}catch(e){}});}
+  function _sesOk(){return _ses&&_ses.token&&_ses.exp&&Date.now()<_ses.exp-60000;}
+  async function ensureSession(){
+    if(_sesOk())return _ses.token;
+    var tt=await _tsToken();
+    if(!tt)throw new Error('Bot doğrulaması yüklenemedi - sol alttaki kutuyu işaretle, tekrar dene.');
+    var r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'auth',turnstileToken:tt})});
+    var d=await r.json();
+    if(!d.sessionToken)throw new Error((d.error||'oturum alınamadı')+(d.codes&&d.codes.length?(' ['+d.codes.join(', ')+']'):''));
+    _ses={token:d.sessionToken,exp:d.exp};try{localStorage.setItem('cf_ses',JSON.stringify(_ses));}catch(e){}
+    _tsShow(false);return _ses.token;
+  }
+
+  var SEL={sure:'15 dakika',enerji:'normal',mod:'sürpriz'};
+  var OPTS={
+    sure:['5 dakika','15 dakika','30 dakika','1+ saat'],
+    enerji:['yorgun','normal','enerjik'],
+    mod:['yaratıcı','öğrenme','fiziksel','dijital üretim','düzen/temizlik','sosyal','sürpriz']
+  };
+  function chips(id){var c=document.getElementById(id);c.innerHTML=OPTS[id].map(function(o){return '<button class="chip'+(SEL[id]===o?' on':'')+'" data-v="'+o+'">'+o+'</button>'}).join('');
+    c.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){SEL[id]=b.dataset.v;c.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');};});}
+  ['sure','enerji','mod'].forEach(chips);
+
+  function done(){try{return JSON.parse(localStorage.getItem('kv_done')||'[]')}catch(e){return[]}}
+  function counter(){var d=done();var wk=d.filter(function(x){return Date.now()-x.at<604800000}).length;
+    document.getElementById('counter').innerHTML=d.length?('🔥 Bu hafta <b>'+wk+'</b> kıvılcım ateşledin · toplam '+d.length):'Henüz kıvılcım yok - ilkini ateşle! 🔥';}
+  counter();
+
+  function msgs(){
+    var sys="Sen 'Kıvılcım'sın - can sıkıntısını üretime ve yaratıcılığa çeviren enerjik bir asistan. Kullanıcının vakti, enerjisi ve moduna göre HEMEN başlayabileceği SOMUT, küçük, keyifli bir üretim/yaratıcılık görevi öner. Pasif tüketimi (dizi/scroll) değil, üretmeyi/yapmayı teşvik et. Türkçe, sıcak ve enerjik ama abartısız. SADECE şu JSON ile yanıt ver: {\"baslik\":string,\"motivasyon\":string,\"adimlar\":[string],\"sure\":string,\"kategori\":string}. adimlar 2-4 küçük adım; süreye uygun ve gerçekten yapılabilir olsun; motivasyon tek cümle.";
+    var u="Vaktim: "+SEL.sure+". Enerjim: "+SEL.enerji+". Modum: "+SEL.mod+". Bana bu ana uygun bir kıvılcım ver.";
+    return [{role:'system',content:sys},{role:'user',content:u}];
+  }
+  async function spark(){
+    var btn=document.getElementById('goBtn');btn.disabled=true;btn.textContent='✨ Kıvılcım yakılıyor...';
+    document.getElementById('out').innerHTML='<div class="card"><div class="loading"><div class="spin"></div><div style="margin-top:10px">Sana göre bir şey buluyorum...</div></div></div>';
+    try{
+      var st=await ensureSession();
+      async function go(t){return fetch(PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs(),temperature:0.95,response_format:{type:'json_object'},sessionToken:t})});}
+      var r=await go(st);
+      if(r.status===401){_ses=null;localStorage.removeItem('cf_ses');st=await ensureSession();r=await go(st);}
+      var d=await r.json();
+      if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));
+      var k=JSON.parse(d.choices[0].message.content);
+      render(k);
+    }catch(e){document.getElementById('out').innerHTML='<div class="card" style="color:#fbbf24">⚠️ '+esc(e.message)+'<br>Birkaç saniye sonra tekrar dene.</div>';}
+    btn.disabled=false;btn.textContent='✨ Bana bir kıvılcım ver!';
+  }
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function render(k){
+    var steps=(k.adimlar||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join('');
+    document.getElementById('out').innerHTML='<div class="card spark"><span class="kat">'+esc(k.kategori||SEL.mod)+'</span><span class="sure">⏱️ '+esc(k.sure||SEL.sure)+'</span>'
+      +'<h2>'+esc(k.baslik||'Bir şey üret!')+'</h2>'+(k.motivasyon?'<div class="mot">'+esc(k.motivasyon)+'</div>':'')
+      +'<ol>'+steps+'</ol>'
+      +'<div class="acts"><button class="again" onclick="spark()">🔁 Başka ver</button><button class="done" onclick="markDone(\''+esc(k.baslik||'').replace(/\\/g,"").replace(/\x27/g,"\\x27")+'\')">✅ Yaptım!</button></div></div>';
+  }
+  function markDone(title){var d=done();d.push({at:Date.now(),baslik:title});localStorage.setItem('kv_done',JSON.stringify(d));counter();
+    var c=document.querySelector('.spark .acts');if(c)c.innerHTML='<div style="flex:1;text-align:center;color:var(--em);font-weight:800;padding:6px">🎉 Harika! Bir kıvılcım daha ateşledin. <button class="again" style="margin-left:8px;flex:0;padding:8px 14px" onclick="spark()">Yine yap</button></div>';}
+</script>
+<div id="ts-box" style="position:fixed;bottom:10px;left:10px;z-index:99"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=cfTsOnload" async defer></script>
+</body>
+</html>
